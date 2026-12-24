@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from sqlmodel import col, select
 
 from src.crypto.models import CryptoCurrency
+from src.crypto.service import TickerPrice
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -44,12 +45,12 @@ async def get_ticker_with_date_filter(
     return result.all()
 
 
-async def add_crypto_data(session: AsyncSession, data: dict[str, dict]) -> None:
+async def add_crypto_data(session: AsyncSession, data: dict[str, TickerPrice]) -> None:
     session.add_all(
         CryptoCurrency(
             ticker=ticker,
-            index_price=item["index_price"],
-            instrument_name=item["instrument_name"],
+            index_price=item.index_price,
+            instrument_name=item.instrument_name,
         )
         for ticker, item in data.items()
     )

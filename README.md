@@ -34,9 +34,9 @@ A **Deribit** client and **FastAPI** service for cryptocurrency **index prices**
 │   │   ├── broker.py           # taskiq broker (Redis) and scheduler
 │   │   ├── config.py           # Pydantic settings grouped by app/db/redis/crypto/taskiq
 │   │   ├── database.py         # Async engine, SQLModel session dependency, DB ping
-│   │   ├── http.py             # Deribit HTTP client
 │   │   └── setup.py            # App factory: CORS, health check, routers
 │   └── crypto/
+│       ├── service.py          # Deribit price service
 │       ├── models.py           # CryptoCurrency SQLModel table
 │       ├── repository.py       # Read and write queries
 │       ├── router.py           # GET routes

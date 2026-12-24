@@ -4,6 +4,7 @@ from src.crypto.repository import (
     get_last_price,
     get_ticker_with_date_filter,
 )
+from src.crypto.service import TickerPrice
 
 
 async def test_get_all_data(session):
@@ -43,8 +44,8 @@ async def test_add_crypto_data(session):
     await add_crypto_data(
         session,
         {
-            "btc": {"index_price": 110_000.0, "instrument_name": "btc_usd"},
-            "sol": {"index_price": 200.0, "instrument_name": "sol_usd"},
+            "btc": TickerPrice(index_price=110_000.0, instrument_name="btc_usd"),
+            "sol": TickerPrice(index_price=200.0, instrument_name="sol_usd"),
         },
     )
     data_btc = await get_all_data(session, "btc")
