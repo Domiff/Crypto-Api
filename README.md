@@ -4,17 +4,17 @@ A **Deribit** client and **FastAPI** service for cryptocurrency **index prices**
 
 ## Features
 
-- **Price polling**: scheduled fetch of Deribit index prices; every row is stored with its ticker (`btc`, `eth`, …) and a `created_at` load date set by the database.
+- **Price polling**: scheduled fetch of Deribit index prices; every row is stored with its ticker (`btc`, `eth`, …) and a `created_at` load date set when the row is created.
 - **Retries**: a failed fetch is retried `TASKIQ_RETRY_COUNT` times; retries are delayed through a Redis schedule source, so they fire at the start of a following minute.
 - **API**: list all rows for a ticker, get the latest price, filter by `start_date` / `end_date`, health check.
-- **Stack**: async SQLAlchemy + asyncpg, aiohttp for Deribit, taskiq with Redis as the broker.
+- **Stack**: SQLModel on async SQLAlchemy + asyncpg, aiohttp for Deribit, taskiq with Redis as the broker.
 
 ## Tech stack
 
 | Layer          | Technologies                                        |
 | -------------- | --------------------------------------------------- |
 | API            | FastAPI, Uvicorn                                    |
-| Data           | PostgreSQL (SQLite in debug mode), SQLAlchemy 2 (async), Alembic |
+| Data           | PostgreSQL (SQLite in debug mode), SQLModel, SQLAlchemy 2 (async), Alembic |
 | Integration    | aiohttp (Deribit REST)                              |
 | Background     | taskiq (worker + scheduler), Redis                  |
 | Tooling        | uv, Ruff, pre-commit, pytest (async), just          |
@@ -33,12 +33,11 @@ A **Deribit** client and **FastAPI** service for cryptocurrency **index prices**
 │   ├── core/
 │   │   ├── broker.py           # taskiq broker (Redis) and scheduler
 │   │   ├── config.py           # Pydantic settings grouped by app/db/redis/crypto/taskiq
-│   │   ├── database.py         # Async engine, session dependency, DB ping
+│   │   ├── database.py         # Async engine, SQLModel session dependency, DB ping
 │   │   ├── http.py             # Deribit HTTP client
-│   │   ├── models.py           # Declarative base
 │   │   └── setup.py            # App factory: CORS, health check, routers
 │   └── crypto/
-│       ├── models.py           # CryptoCurrency model
+│       ├── models.py           # CryptoCurrency SQLModel table
 │       ├── repository.py       # Read and write queries
 │       ├── router.py           # GET routes
 │       └── tasks.py            # taskiq tasks and their schedule
@@ -64,7 +63,7 @@ All coins live in one table, `crypto_currencies`:
 | `ticker` | string | `btc`, `eth`, …; indexed |
 | `index_price` | float | Deribit index price |
 | `instrument_name` | string | e.g. `BTC-PERPETUAL` |
-| `created_at` | datetime (tz) | Load date, set by the database |
+| `created_at` | datetime (tz) | Load date, set when the row is created |
 
 Adding a new coin needs no schema change: add it to `INSTRUMENTS` in `src/crypto/tasks.py` and to `TickerQuery` in `src/crypto/router.py`.
 

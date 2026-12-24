@@ -3,8 +3,9 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
+from sqlmodel import SQLModel
+from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.models import Base
 from src.crypto.models import CryptoCurrency
 
 
@@ -12,14 +13,16 @@ from src.crypto.models import CryptoCurrency
 async def async_engine():
     engine = create_async_engine("sqlite+aiosqlite://", poolclass=StaticPool)
     async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
+        await connection.run_sync(SQLModel.metadata.create_all)
     yield engine
     await engine.dispose()
 
 
 @pytest.fixture
 async def session(async_engine):
-    async_session = async_sessionmaker(async_engine, expire_on_commit=False)
+    async_session = async_sessionmaker(
+        async_engine, expire_on_commit=False, class_=AsyncSession
+    )
     async with async_session() as session:
         session.add_all(
             [

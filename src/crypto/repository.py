@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import select
+from sqlmodel import col, select
 
 from src.crypto.models import CryptoCurrency
 
@@ -8,24 +8,24 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
     from datetime import datetime
 
-    from sqlalchemy.ext.asyncio import AsyncSession
+    from sqlmodel.ext.asyncio.session import AsyncSession
 
 
 async def get_all_data(session: AsyncSession, ticker: str) -> Sequence[CryptoCurrency]:
-    result = await session.execute(
-        select(CryptoCurrency).where(CryptoCurrency.ticker == ticker)
+    result = await session.exec(
+        select(CryptoCurrency).where(col(CryptoCurrency.ticker) == ticker)
     )
-    return result.scalars().all()
+    return result.all()
 
 
 async def get_last_price(session: AsyncSession, ticker: str) -> CryptoCurrency | None:
-    result = await session.execute(
+    result = await session.exec(
         select(CryptoCurrency)
-        .where(CryptoCurrency.ticker == ticker)
-        .order_by(CryptoCurrency.created_at.desc())
+        .where(col(CryptoCurrency.ticker) == ticker)
+        .order_by(col(CryptoCurrency.created_at).desc())
         .limit(1)
     )
-    return result.scalar_one_or_none()
+    return result.first()
 
 
 async def get_ticker_with_date_filter(
@@ -34,14 +34,14 @@ async def get_ticker_with_date_filter(
     date_start: datetime,
     date_end: datetime,
 ) -> Sequence[CryptoCurrency]:
-    result = await session.execute(
+    result = await session.exec(
         select(CryptoCurrency).where(
-            CryptoCurrency.ticker == ticker,
-            CryptoCurrency.created_at >= date_start,
-            CryptoCurrency.created_at <= date_end,
+            col(CryptoCurrency.ticker) == ticker,
+            col(CryptoCurrency.created_at) >= date_start,
+            col(CryptoCurrency.created_at) <= date_end,
         )
     )
-    return result.scalars().all()
+    return result.all()
 
 
 async def add_crypto_data(session: AsyncSession, data: dict[str, dict]) -> None:

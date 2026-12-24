@@ -1,18 +1,13 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column
-
-from src.core.models import Base
+from sqlmodel import Field, SQLModel
 
 
-class CryptoCurrency(Base):
+class CryptoCurrency(SQLModel, table=True):
     __tablename__ = "crypto_currencies"
-
-    ticker: Mapped[str] = mapped_column(index=True)
-    index_price: Mapped[float]
-    instrument_name: Mapped[str]
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-    )
+    
+    id: int | None = Field(default=None, primary_key=True)
+    ticker: str = Field(index=True)
+    index_price: float
+    instrument_name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
